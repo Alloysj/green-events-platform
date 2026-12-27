@@ -25,4 +25,6 @@ return [
     ],
 
     'display_permission_in_exception' => false,
+    // When true, Spatie fires RoleAttached / RoleDetached so role changes can be audit-logged.
+    'events_enabled' => true,
 ];

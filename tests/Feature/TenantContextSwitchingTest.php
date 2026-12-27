@@ -39,7 +39,7 @@ class TenantContextSwitchingTest extends TestCase
         ]);
         tenancy()->end();
 
-        $this->get('/tenant/ping', ['HTTP_HOST' => 'bank-2.localhost'])
+        $this->get('http://bank-2.localhost/tenant/ping')
             ->assertOk()
             ->assertJson(['tenant' => 'bank-2']);
     }

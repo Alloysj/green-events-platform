@@ -114,20 +114,8 @@ class TenantVendorGovernanceTest extends TestCase
 
         $tenantDriver = config('database.connections.tenant.driver');
 
-        if ($tenantDriver === 'sqlite') {
-            $tenantDbPath = database_path('tenant_' . $tenantId . '.sqlite');
-            if (file_exists($tenantDbPath)) {
-                unlink($tenantDbPath);
-            }
-            touch($tenantDbPath);
-
-            config([
-                'database.connections.tenant.database' => $tenantDbPath,
-                'database.connections.tenant.foreign_key_constraints' => true,
-            ]);
-        } else {
-            $tenant->createDatabase();
-        }
+        // Create the SQLite tenant file stancl connects to.
+        $tenant->createDatabase();
 
         tenancy()->initialize($tenant);
 

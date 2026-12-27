@@ -118,12 +118,16 @@ class VendorsAccessTest extends TestCase
 
     private function bootstrapTenant(string $tenantId, string $domain): Tenant
     {
-        $tenant = Tenant::create([
-            'id' => $tenantId,
-            'database' => 'tenant_' . $tenantId,
-        ]);
+        $tenant = Tenant::query()->find($tenantId);
 
-        $tenant->domains()->create(['domain' => $domain]);
+        if (! $tenant) {
+            $tenant = Tenant::create([
+                'id' => $tenantId,
+                'database' => 'tenant_' . $tenantId,
+            ]);
+
+            $tenant->domains()->create(['domain' => $domain]);
+        }
         $tenant->createDatabase();
 
         tenancy()->initialize($tenant);

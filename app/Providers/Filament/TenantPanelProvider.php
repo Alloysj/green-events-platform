@@ -58,7 +58,7 @@ class TenantPanelProvider extends PanelProvider
                 FilamentInfoWidget::class,
             ])
             ->middleware([
-                ...(app()->environment('local')
+                ...(app()->environment(['local', 'testing'])
                     ? [InitializeTenancyByDomain::class]
                     : [InitializeTenancyByDomainOrSubdomain::class, PreventAccessFromCentralDomains::class]),
                 EncryptCookies::class,
@@ -75,7 +75,7 @@ class TenantPanelProvider extends PanelProvider
                 Authenticate::class,
             ]);
 
-        if (! empty($domain) && ! app()->environment('local')) {
+        if (! empty($domain) && ! app()->environment(['local', 'testing'])) {
             $panel->domain('{tenant}.'.$domain);
         }
 

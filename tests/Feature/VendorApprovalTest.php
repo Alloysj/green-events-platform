@@ -11,6 +11,7 @@ use App\Support\Roles;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
@@ -80,6 +81,7 @@ class VendorApprovalTest extends TestCase
 
         $user = User::factory()->create();
         $admin = User::factory()->create();
+        Role::firstOrCreate(['name' => Roles::TENANT_ADMIN, 'guard_name' => 'web']);
         $admin->assignRole(Roles::TENANT_ADMIN);
 
         $vendor = Vendor::create(['name' => 'SecureVendor', 'is_active' => true]);

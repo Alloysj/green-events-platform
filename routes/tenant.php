@@ -7,7 +7,7 @@ use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomainOrSubdomain;
 use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
 
-$tenancyMiddleware = app()->environment('local')
+$tenancyMiddleware = app()->environment(['local', 'testing'])
     ? [InitializeTenancyByDomain::class]
     : [InitializeTenancyByDomainOrSubdomain::class, PreventAccessFromCentralDomains::class];
 
