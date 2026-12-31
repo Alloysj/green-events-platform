@@ -11,7 +11,24 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->prepend(\App\Http\Middleware\RewriteDemoAwareTenantPaths::class);
+        $middleware->prepend(\App\Http\Middleware\BlockOperationalDownloadsInDemo::class);
+        $middleware->redirectGuestsTo(fn () => '/app/login');
+
+        // Tenant routes authenticate against the tenant database, so tenancy
+        // must initialize before Laravel reorders Authenticate ahead of it.
+        $middleware->prependToPriorityList(
+            before: \Illuminate\Cookie\Middleware\EncryptCookies::class,
+            prepend: \Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains::class,
+        );
+        $middleware->prependToPriorityList(
+            before: \Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains::class,
+            prepend: \Stancl\Tenancy\Middleware\InitializeTenancyByDomainOrSubdomain::class,
+        );
+        $middleware->prependToPriorityList(
+            before: \Stancl\Tenancy\Middleware\InitializeTenancyByDomainOrSubdomain::class,
+            prepend: \Stancl\Tenancy\Middleware\InitializeTenancyByDomain::class,
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

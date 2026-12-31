@@ -28,3 +28,64 @@ Artisan::command('tenant:provision {tenantId} {domain} {--admin-name=Admin} {--a
 
     $this->info('Provisioned tenant '.$tenant->id);
 })->purpose('Create tenant record, database, migrations, and admin user');
+
+Artisan::command('demo:provision {--domain=bank-2.localhost}', function () {
+    if (! config('demo.enabled') && ! app()->environment(['local', 'testing'])) {
+        $this->error('Enable DEMO_ENABLED or run in a local/testing environment.');
+
+        return 1;
+    }
+
+    $tenantId = (string) config('demo.tenant_id', 'bank-2');
+    $domain = (string) $this->option('domain');
+    $presenter = config('demo.presenter');
+
+    $tenant = \App\Models\Tenant::query()->find($tenantId);
+
+    if (! $tenant) {
+        $tenant = app(\App\Services\TenantProvisioner::class)->provision(
+            $tenantId,
+            $domain,
+            $presenter['name'],
+            $presenter['email'],
+            $presenter['password'],
+        );
+        $this->info('Provisioned demo tenant '.$tenant->id);
+    } else {
+        $this->info('Demo tenant '.$tenantId.' already exists.');
+        if (! $tenant->domains()->where('domain', $domain)->exists()) {
+            $tenant->domains()->create(['domain' => $domain]);
+        }
+    }
+
+    tenancy()->initialize($tenant);
+
+    try {
+        $user = \App\Models\User::query()->firstOrCreate(
+            ['email' => $presenter['email']],
+            [
+                'name' => $presenter['name'],
+                'password' => $presenter['password'],
+            ]
+        );
+
+        $user->name = $presenter['name'];
+        $user->password = $presenter['password'];
+        $user->save();
+
+        $role = \Spatie\Permission\Models\Role::firstOrCreate([
+            'name' => \App\Support\Roles::TENANT_ADMIN,
+            'guard_name' => 'web',
+        ]);
+        $user->assignRole($role);
+    } finally {
+        tenancy()->end();
+    }
+
+    \App\Demo\DemoSampleFiles::ensureBundled();
+
+    $this->info('Presenter account ready: '.$presenter['email']);
+    $this->comment('Use the password documented in docs/prototype/presenter-guide.md');
+
+    return 0;
+})->purpose('Provision the bank-2 demo tenant and fixed presenter account');

@@ -42,6 +42,10 @@ class AppServiceProvider extends ServiceProvider
             app(AuditLogger::class)->log('auth.logout', [
                 'guard' => $event->guard,
             ], $event->user);
+
+            if (\App\Demo\DemoMode::enabled()) {
+                app(\App\Demo\DemoStateStore::class)->forget();
+            }
         });
 
         // spatie/laravel-permission v6 fires RoleAttached / RoleDetached (when

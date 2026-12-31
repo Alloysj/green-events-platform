@@ -116,8 +116,17 @@ class EvidenceArtifactResource extends Resource
         ];
     }
 
+    public static function shouldRegisterNavigation(): bool
+    {
+        return ! \App\Demo\DemoMode::active() && self::canAccess();
+    }
+
     public static function canViewAny(): bool
     {
+        if (\App\Demo\DemoMode::active()) {
+            return false;
+        }
+
         return self::canAccess();
     }
 

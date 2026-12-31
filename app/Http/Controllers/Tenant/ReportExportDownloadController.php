@@ -12,6 +12,10 @@ class ReportExportDownloadController extends Controller
 {
     public function __invoke(Request $request, ReportExport $reportExport)
     {
+        if (\App\Demo\DemoMode::active()) {
+            abort(403, 'Operational records are unavailable while demo mode is active.');
+        }
+
         $user = $request->user();
 
         if (! $user || ! $user->hasAnyRole(Roles::tenantRoles())) {

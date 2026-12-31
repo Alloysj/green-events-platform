@@ -81,7 +81,7 @@ Optional but common local steps:
 ```bash
 php artisan optimize:clear
 php artisan system:migrate
-php artisan tenant:provision --id=bank-1 --domain=bank-1.localhost --admin-name="Admin" --admin-email="admin@bank-1.test" --admin-password="secret"
+php artisan tenant:provision bank-1 bank-1.localhost --admin-name="Admin" --admin-email="admin@bank-1.test" --admin-password="secret"
 ```
 
 ---
@@ -96,6 +96,17 @@ php artisan test
 
 ---
 
+## Bank-2 stakeholder prototype
+
+A presentation-only demo mode can populate the Bank-2 tenant workspace with fictional session data. It is disabled unless `DEMO_ENABLED=true`. See `docs/prototype/overview.md`.
+
+Known operational gaps identified during prototype inspection:
+
+- Vendor approval badges, filters, and Approve/Revoke actions described in `docs/vendordev.md` are not present on the current operational vendor screen.
+- Event report publication currently updates the event status and does not create or publish a report record.
+
 ## Documentation
 - `docs/milestone-1.md`
 - `docs/milestone-2.md`
+- `docs/vendordev.md`
+- `docs/prototype/overview.md`
