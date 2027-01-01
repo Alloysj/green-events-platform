@@ -304,7 +304,11 @@ class DemoPrototypeTest extends TestCase
             ->withServerVariables(['HTTP_HOST' => 'bank-2.localhost'])
             ->get('http://bank-2.localhost/app')
             ->assertOk()
-            ->assertSee('Bank-2 Sustainability Forum');
+            ->assertSee('Bank-2 Sustainability Forum')
+            ->assertSee('Events by status')
+            ->assertSee('Vendor approvals')
+            ->assertSee('Needs review')
+            ->assertSee('Create an event');
 
         $this->actingAs($user)
             ->withServerVariables(['HTTP_HOST' => 'bank-2.localhost'])

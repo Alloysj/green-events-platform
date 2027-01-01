@@ -44,6 +44,18 @@ class DemoActions
         }
 
         $publishedReports = count(array_filter($state['reports'], fn (array $report): bool => $report['status'] === 'published'));
+        $generatedReports = count(array_filter($state['reports'], fn (array $report): bool => $report['status'] === 'generated'));
+        $now = CarbonImmutable::now();
+        $weekAgo = $now->subDays(7);
+
+        $eventsRecent = count(array_filter(
+            $events,
+            fn (array $event): bool => CarbonImmutable::parse($event['created_at'])->greaterThanOrEqualTo($now->subDays(30))
+        ));
+        $evidenceThisWeek = count(array_filter(
+            $state['evidence'],
+            fn (array $item): bool => CarbonImmutable::parse($item['created_at'])->greaterThanOrEqualTo($weekAgo)
+        ));
 
         $activities = array_values($state['activities']);
         usort($activities, fn (array $a, array $b): int => strcmp($b['at'], $a['at']));
@@ -56,7 +68,10 @@ class DemoActions
             'vendor_total' => count($vendors),
             'evidence_count' => count($state['evidence']),
             'published_reports' => $publishedReports,
+            'generated_reports' => $generatedReports,
             'report_total' => count($state['reports']),
+            'events_recent' => $eventsRecent,
+            'evidence_this_week' => $evidenceThisWeek,
             'activities' => array_slice($activities, 0, 8),
         ];
     }
